@@ -1,0 +1,8 @@
+// A non-exportable Web Crypto key avoids storing the token as plain text.
+// Scripts running on this origin can still use it: this is not an XSS boundary.
+const database='wizardmachines-admin:'+new URL('.',import.meta.url).pathname;
+async function db(){return new Promise((resolve,reject)=>{const req=indexedDB.open(database,1);req.onupgradeneeded=()=>req.result.createObjectStore('vault');req.onerror=()=>reject(Error('Não foi possível abrir o armazenamento do administrador.'));req.onsuccess=()=>resolve(req.result);});}
+async function transaction(mode,action){const database=await db();try{return await new Promise((resolve,reject)=>{const tx=database.transaction('vault',mode);const req=action(tx.objectStore('vault'));let value;req.onsuccess=()=>value=req.result;tx.oncomplete=()=>resolve(value);tx.onerror=tx.onabort=()=>reject(Error('Não foi possível salvar o acesso neste navegador.'));});}finally{database.close();}}
+export async function rememberToken(token){const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(token));await transaction('readwrite',store=>store.put({key,iv,encrypted},'admin'));}
+export async function recalledToken(){const record=await transaction('readonly',store=>store.get('admin'));if(!record)return '';try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv},record.key,record.encrypted));}catch{throw Error('Não foi possível recuperar o acesso salvo. Esqueça este acesso e conecte novamente.');}}
+export const forgetToken=()=>transaction('readwrite',store=>store.delete('admin'));

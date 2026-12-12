@@ -1,0 +1,14 @@
+{
+  "name": "wizards-local",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "export:catalog": "node scripts/export-catalog.mjs --local"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
