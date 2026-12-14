@@ -17,7 +17,7 @@ export async function api(path,body){
  if(path==='disconnect'){await forgetToken();client=null;return {connected:false};}
  if(path==='catalog'){
   if(client)return client.catalog();
-  const response=await fetch('catalog.json',{cache:'no-cache'});if(!response.ok)throw Error('Não foi possível atualizar o catálogo publicado.');const value=await response.json();if(!validCatalog(value))throw Error('Catálogo publicado inválido.');return value;
+  const response=await fetch('catalog.json?t='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('Não foi possível atualizar o catálogo publicado.');const value=await response.json();if(!validCatalog(value))throw Error('Catálogo publicado inválido.');return value;
  }
  if(!client)throw Error('Conecte sua chave para editar o Notion.');
  if(path==='save')return client.save(body);

@@ -1,3 +1,4 @@
+import {allowedEquipment} from './session.js';
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 export const attributes=['Instinto','Precisão','Oculto','Brutal'];
 const paths={
@@ -42,7 +43,7 @@ export function buildCharacterSheet({area,row,data,controls,field,options,clean,
  const reset=node('button','Reiniciar recursos da partida','reset-resources');reset.onclick=()=>{if(!confirm('Reiniciar PV e escudos pelos valores-base, faíscas em 1 e fumaça em 0?'))return;state={};for(const [name,input]of Object.entries(inputs)){input.value=initial(name)??'';input.dispatchEvent(new Event('change'));}save();};resources.append(hint,reset);
  }
  const base=section(area,'Valores iniciais',mode==='local'?'Valores usados ao reiniciar os recursos desta cópia.':'PV e escudos de início de partida do modelo.');const baseGrid=node('div',undefined,'counter-grid');base.append(baseGrid);['PV','Escudos'].forEach(name=>baseCounter(baseGrid,name));
- const equipment=lines.filter(l=>/slot|consum[ií]vel/i.test(l.values.Campo));const abilities=lines.filter(l=>/habilidade/i.test(l.values.Campo));
+ const equipment=allowedEquipment(lines.filter(l=>/slot|consum[ií]vel/i.test(l.values.Campo)),row);const abilities=lines.filter(l=>/habilidade/i.test(l.values.Campo));
  const equipmentArea=section(area,'Cartas de equipamento',mode==='local'?'Escolha cartas para sua partida. As trocas ficam salvas neste navegador.':mode==='admin'?'Trocas e retiradas são aplicadas ao salvar no Notion.':'Equipamentos do modelo oficial.');cards.slots(equipmentArea,equipment,controls);
  if(!equipment.length)equipmentArea.append(node('p','Este personagem ainda não tem slots cadastrados na ficha do Notion.','muted'));
  const abilityArea=section(area,'Cartas de habilidade','Ativas, passivas e especiais fazem parte da mesma biblioteca.');cards.slots(abilityArea,abilities,controls);
